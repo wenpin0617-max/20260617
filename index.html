@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6 月市場風險四燈儀表板｜Stock60s</title>
+  <meta name="description" content="6 月市場風險四燈儀表板：偏多不代表無風險，AI 趨勢強也要看風險燈號。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070a0e;
+      --panel: #101720;
+      --silver: #d7dde5;
+      --gold: #d8b766;
+      --gold2: #f4dc9a;
+      --line: rgba(216,183,102,.18);
+      --text: #f0eadc;
+      --muted: rgba(240,234,220,.7);
+      --faint: rgba(240,234,220,.42);
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 72% -10%, rgba(216,183,102,.12), transparent 34rem),
+        radial-gradient(circle at 8% 24%, rgba(245,158,11,.09), transparent 30rem),
+        linear-gradient(180deg, #070a0e 0%, #090d12 48%, #05070a 100%);
+      color: var(--text);
+      font-family: "Noto Sans TC", sans-serif;
+      line-height: 1.95;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(215,221,229,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(216,183,102,.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    .page { position: relative; z-index: 1; }
+    .hero {
+      min-height: 92svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .72fr);
+      gap: 0;
+      align-items: end;
+      padding: 70px clamp(22px, 7vw, 88px);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .copy { position: relative; z-index: 2; padding-right: clamp(0px, 4vw, 44px); }
+    .copy::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 126px;
+      width: clamp(76px, 10vw, 132px);
+      height: 1px;
+      background: linear-gradient(to right, var(--gold), rgba(215,221,229,.2), transparent);
+      transform: translateX(46%);
+    }
+    .brand {
+      color: var(--gold);
+      font: 600 12px/1.5 "IBM Plex Mono", monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0;
+      max-width: 980px;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(42px, 7.2vw, 92px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+    h1 span { color: var(--gold2); text-shadow: 0 0 54px rgba(216,183,102,.2); }
+    .hero p {
+      max-width: 720px;
+      margin: 34px 0 42px;
+      color: var(--muted);
+      font-size: clamp(18px, 2.25vw, 22px);
+      line-height: 2.05;
+      border-left: 2px solid var(--line);
+      padding-left: 22px;
+    }
+    .portrait {
+      align-self: center;
+      justify-self: end;
+      width: min(460px, 100%);
+      aspect-ratio: 4 / 5;
+      margin-left: clamp(-108px, -7vw, -42px);
+      margin-bottom: -4px;
+      position: relative;
+      z-index: 1;
+      opacity: .82;
+      overflow: hidden;
+      border: 1px solid rgba(215,221,229,.13);
+      background: rgba(16,23,32,.76);
+      box-shadow: 0 0 0 1px rgba(216,183,102,.08) inset, -54px 0 96px rgba(7,10,14,.78), 0 28px 80px rgba(0,0,0,.35);
+    }
+    .portrait::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(216,183,102,.18);
+      z-index: 2;
+    }
+    .portrait::after {
+      content: "JUNE RISK FILE";
+      position: absolute;
+      left: 24px;
+      bottom: 22px;
+      z-index: 3;
+      color: rgba(216,183,102,.84);
+      font: 600 11px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .26em;
+      text-shadow: 0 2px 14px rgba(0,0,0,.9);
+    }
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center 15%;
+      filter: grayscale(.12) contrast(1.03) saturate(.82);
+    }
+    .portrait .fade {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to top, rgba(5,7,10,.78), transparent 48%), linear-gradient(to right, rgba(7,10,14,.82), rgba(7,10,14,.16) 38%, transparent 68%);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 220px));
+      gap: 1px;
+      max-width: 720px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+    .meta div { background: rgba(10,15,21,.92); padding: 18px; }
+    .meta strong {
+      display: block;
+      color: var(--gold2);
+      font: 600 23px/1.1 "IBM Plex Mono", monospace;
+      margin-bottom: 7px;
+    }
+    .meta small {
+      color: var(--faint);
+      display: block;
+      font-size: clamp(20px, 2.2vw, 27px);
+      font-weight: 800;
+      line-height: 1.22;
+      font-family: "Noto Serif TC", serif;
+    }
+    section { padding: 88px clamp(22px, 7vw, 88px); }
+    .inner { max-width: 980px; margin: 0 auto; }
+    .label {
+      color: var(--gold);
+      font: 600 11px/1.4 "IBM Plex Mono", monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .lead {
+      max-width: 780px;
+      margin: 0 0 44px;
+      color: var(--muted);
+      font-size: clamp(19px, 2.2vw, 23px);
+      line-height: 2.05;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .score-card {
+      background: linear-gradient(180deg, rgba(21,29,39,.96), rgba(10,15,21,.96));
+      border: 1px solid var(--line);
+      padding: 24px 20px;
+      min-height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+    .score-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--amber), var(--gold), transparent);
+      opacity: .62;
+    }
+    .score-tag {
+      color: var(--gold);
+      font: 600 10px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .score-value {
+      color: var(--gold2);
+      font: 700 clamp(42px, 6vw, 68px)/1 "IBM Plex Mono", monospace;
+      margin-bottom: 12px;
+    }
+    .score-card h2 {
+      margin: 0 0 10px;
+      font-family: "Noto Serif TC", serif;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    .score-card p { margin: 0; color: var(--muted); line-height: 1.8; }
+    .status {
+      border: 1px solid rgba(216,183,102,.2);
+      background: rgba(216,183,102,.06);
+      padding: 26px;
+      margin-top: 18px;
+    }
+    .status b {
+      display: block;
+      color: var(--gold2);
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .status p { margin: 0; color: var(--muted); font-size: 18px; line-height: 2; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      background: rgba(6,10,14,.55);
+      margin: 22px 0;
+    }
+    th, td {
+      border-bottom: 1px solid rgba(216,183,102,.12);
+      border-right: 1px solid rgba(216,183,102,.12);
+      padding: 15px 16px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.95;
+    }
+    th { color: var(--gold2); background: rgba(216,183,102,.07); font-weight: 700; }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    th:last-child, td:last-child { border-right: 0; }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 26px;
+    }
+    .action {
+      padding: 20px 16px;
+      border: 1px solid rgba(216,183,102,.16);
+      background: rgba(7,10,14,.62);
+      min-height: 142px;
+    }
+    .action b {
+      display: block;
+      color: var(--gold2);
+      font-family: "Noto Serif TC", serif;
+      font-size: 22px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .action span { color: var(--muted); font-size: 15px; line-height: 1.7; display: block; }
+    .locked {
+      margin-top: 28px;
+      border: 1px solid rgba(216,183,102,.22);
+      background: rgba(216,183,102,.06);
+      padding: 20px;
+      color: var(--muted);
+      line-height: 2;
+    }
+    .locked strong { color: var(--text); }
+    .cta {
+      background: radial-gradient(circle at 80% 20%, rgba(245,158,11,.1), transparent 28rem), linear-gradient(180deg, var(--panel), #070a0e);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .cta h2 {
+      margin: 0 0 18px;
+      max-width: 780px;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.25;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 34px;
+      max-width: 680px;
+    }
+    .btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      min-height: 72px;
+      padding: 17px 20px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: rgba(7,10,14,.78);
+      color: var(--text);
+      transition: border-color .2s, transform .2s;
+    }
+    .btn:hover { border-color: rgba(215,221,229,.42); transform: translateY(-2px); }
+    .btn-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(216,183,102,.25);
+      background: rgba(216,183,102,.06);
+      color: var(--gold2);
+    }
+    .btn-icon svg { width: 20px; height: 20px; display: block; }
+    .btn span { color: var(--gold); font: 600 11px/1 "IBM Plex Mono", monospace; letter-spacing: .18em; }
+    .btn strong { display: block; margin-top: 6px; color: var(--text); }
+    footer {
+      padding: 28px clamp(22px, 7vw, 88px);
+      color: var(--faint);
+      font: 400 12px/1.8 "IBM Plex Mono", monospace;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 980px) {
+      .score-grid, .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .hero { min-height: 86svh; grid-template-columns: 1fr; padding-top: 76px; }
+      .copy { padding-right: 0; }
+      .copy::after { display: none; }
+      .portrait { justify-self: start; width: min(340px, 100%); order: -1; margin: 34px 0 0; opacity: .78; }
+      .meta, .buttons, .score-grid, .action-grid { grid-template-columns: 1fr; }
+      th, td { padding: 12px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="copy">
+        <div class="brand">JUNE MARKET RISK DASHBOARD</div>
+        <h1>市場還沒失控，<br><span>但該把雨傘準備好</span></h1>
+        <p>6 月市場風險四燈儀表板：偏多不代表無風險，AI 趨勢強也要看估值、情緒、美元與利率。</p>
+        <div class="meta">
+          <div><strong>7/10</strong><small>估值偏高</small></div>
+          <div><strong>6/10</strong><small>情緒樂觀</small></div>
+          <div><strong>7/10</strong><small>利率高檔</small></div>
+        </div>
+      </div>
+      <figure class="portrait" aria-label="Stock60s 個人形象照">
+        <img src="portrait-v2.png" alt="Stock60s 個人形象照">
+        <span class="fade"></span>
+      </figure>
+    </header>
+
+    <section>
+      <div class="inner">
+        <div class="label">PUBLIC TOOL / JUNE RISK SCORE</div>
+        <p class="lead">目前不是最高風險區，但也不是完全沒有風險。四個指標裡，有三個已經提醒你要開始帶傘。</p>
+        <div class="score-grid">
+          <article class="score-card">
+            <div class="score-tag">VALUATION / 巴菲特指標</div>
+            <div class="score-value">7/10</div>
+            <h2>歷史偏高區</h2>
+            <p>市場對未來成長抱持高度樂觀預期。</p>
+          </article>
+          <article class="score-card">
+            <div class="score-tag">SENTIMENT / VIX</div>
+            <div class="score-value">6/10</div>
+            <h2>相對低檔</h2>
+            <p>大家覺得沒風險時，反而要開始注意。</p>
+          </article>
+          <article class="score-card">
+            <div class="score-tag">DOLLAR / DXY</div>
+            <div class="score-value">4/10</div>
+            <h2>約 100 震盪</h2>
+            <p>尚未出現極端避險資金湧入現象。</p>
+          </article>
+          <article class="score-card">
+            <div class="score-tag">YIELD / 10Y</div>
+            <div class="score-value">7/10</div>
+            <h2>約 4.5% 高檔</h2>
+            <p>高利率環境對高估值資產形成壓力。</p>
+          </article>
+        </div>
+        <div class="status">
+          <b>綜合判斷：偏多，但要開始帶傘。</b>
+          <p>市場仍偏多，AI 趨勢仍強，但風險意識要開始提高。現在不是立刻逃跑，而是先把槓桿、集中度與追高衝動管好。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="inner">
+        <div class="label">DASHBOARD MAP / WHAT IT MEANS</div>
+        <p class="lead">用這張表把風險拆開看：不是所有指標都危險，但也不是所有指標都安全。</p>
+        <table>
+          <thead><tr><th>指標</th><th>安全</th><th>警覺</th><th>6 月狀態</th></tr></thead>
+          <tbody>
+            <tr><td>巴菲特指標</td><td>接近長期平均</td><td>歷史偏高區</td><td>7/10</td></tr>
+            <tr><td>VIX</td><td>中性區間</td><td>長時間低檔、過度樂觀</td><td>6/10</td></tr>
+            <tr><td>DXY</td><td>平穩震盪</td><td>快速走強、避險升溫</td><td>4/10</td></tr>
+            <tr><td>10 年期公債殖利率</td><td>穩定或下行</td><td>快速上升或高檔不下</td><td>7/10</td></tr>
+          </tbody>
+        </table>
+        <div class="action-grid">
+          <div class="action"><b>偏多</b><span>主線仍在，AI 趨勢尚未破壞。</span></div>
+          <div class="action"><b>不追高</b><span>估值偏高時，不用無風險心態追。</span></div>
+          <div class="action"><b>控槓桿</b><span>利率高檔時，槓桿會放大波動。</span></div>
+          <div class="action"><b>帶雨傘</b><span>不是看空，是先準備風險預案。</span></div>
+        </div>
+        <div class="locked"><strong>LIVE ONLY：</strong>巴菲特指標實際查詢方式、VIX 低檔歷史案例、DXY 避險升溫訊號、10 年期殖利率對科技股影響，以及不同風險分數下的部位調整，保留到直播拆解。</div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="inner">
+        <div class="label">PRIVATE SIGNAL / LIVE UNLOCK</div>
+        <h2>你已經拿到 6 月風險儀表板，下一步是看懂怎麼調整部位。</h2>
+        <p class="lead">如果你只看股價，很容易覺得什麼都沒事；但如果你看估值、VIX、美元、利率，就會發現市場其實已經開始提醒你要帶傘。更完整的指標查詢、歷史案例和部位調整邏輯，我會在直播裡用實際盤面拆給你看。</p>
+        <div class="buttons">
+          <a class="btn" href="https://www.tiktok.com/@stock60s?_r=1&_t=ZS-96qAIhkMUTv" target="_blank" rel="noopener">
+            <div class="btn-main">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 6.7a4.9 4.9 0 0 1-3.8-4.3V2h-3.5v13.7a2.9 2.9 0 1 1-2.1-2.8V9.3a6.4 6.4 0 1 0 5.6 6.3V8.8a8.2 8.2 0 0 0 4.8 1.5V6.8c-.3 0-.7 0-1-.1Z"/></svg>
+              </span>
+              <div><span>LIVE</span><strong>TikTok 直播</strong></div>
+            </div>
+            <b>→</b>
+          </a>
+          <a class="btn" href="https://www.instagram.com/xiaostock60s" target="_blank" rel="noopener">
+            <div class="btn-main">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <div><span>INSTAGRAM</span><strong>Instagram</strong></div>
+            </div>
+            <b>→</b>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      JUNE MARKET RISK DASHBOARD / 本頁內容僅供市場風險、總經與技術面教學分享，不構成任何投資建議。投資請回到紀律、風控與自身風險承受度。
+    </footer>
+  </main>
+</body>
+</html>
